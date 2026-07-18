@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in — Organic Verify</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Source+Serif+4:wght@400;600&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <a class="brand" href="/index.html"><span class="stamp-mark">✓</span> Organic Verify</a>
+  <div class="nav-links"><span id="nav-user-slot"></span></div>
+</div></div>
+
+<div class="container">
+  <div class="form-page">
+    <span class="eyebrow">Welcome back</span>
+    <h2>Log in</h2>
+    <form id="login-form">
+      <div class="field"><label>Email</label><input type="email" id="email" required></div>
+      <div class="field"><label>Password</label><input type="password" id="password" required></div>
+      <button type="submit" class="btn btn-solid btn-block">Log in</button>
+      <p id="msg"></p>
+      <p class="muted" style="font-size:.9rem;">New here? <a href="/register.html">Create an account</a></p>
+      <p class="muted" style="font-size:.8rem;">Admin demo: admin@organicverify.dev / admin123</p>
+    </form>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('msg');
+  msg.textContent = '';
+  try {
+    const data = await api('/auth/login', {
+      method: 'POST',
+      body: { email: document.getElementById('email').value, password: document.getElementById('password').value }
+    });
+    setSession(data.token, data.user);
+    const dest = data.user.role === 'farmer' ? '/dashboard.html' : data.user.role === 'admin' ? '/admin.html' : '/marketplace.html';
+    window.location.href = dest;
+  } catch (err) {
+    msg.textContent = err.message;
+    msg.className = 'error-msg';
+  }
+});
+</script>
+</body>
+</html>

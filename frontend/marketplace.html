@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketplace — Organic Verify</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Source+Serif+4:wght@400;600&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <a class="brand" href="/index.html"><span class="stamp-mark">✓</span> Organic Verify</a>
+  <div class="nav-links"><a href="/index.html">Home</a><span id="nav-user-slot"></span></div>
+</div></div>
+
+<div class="container" style="padding-top:36px;">
+  <div class="section-head">
+    <span class="eyebrow">Marketplace</span>
+    <h2>Verified organic produce, direct from the farm.</h2>
+  </div>
+  <div class="field" style="max-width:360px;">
+    <input type="text" id="search" placeholder="Search products, e.g. tomato">
+  </div>
+  <div id="products-grid" class="grid-3" style="margin-top:24px;"></div>
+</div>
+
+<footer><div class="container"><div class="foot-note">Organic Verify — direct farmer marketplace prototype.</div></div></footer>
+
+<script src="/js/api.js"></script>
+<script>
+async function loadProducts(q = '') {
+  const products = await api(`/products${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = products.map(p => `
+    <div class="product-card">
+      <div class="emoji">${p.image_emoji}</div>
+      <h3>${p.name}</h3>
+      <p class="muted">${p.description || ''}</p>
+      <p class="price">₹${p.price} / ${p.unit}</p>
+      <p class="muted" style="font-size:.85rem;">by ${p.farmer_name} · ${p.village || p.district}
+        <span class="badge ${p.status}">${p.status}</span> · score ${p.verification_score}
+      </p>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;">
+        <input type="number" min="0.5" step="0.5" value="1" style="width:80px;" id="qty-${p.id}">
+        <button class="btn btn-solid" onclick="buy('${p.id}')">Buy</button>
+      </div>
+    </div>
+  `).join('') || `<div class="empty-state">No products match yet — check back soon.</div>`;
+}
+
+async function buy(productId) {
+  const user = getUser();
+  if (!user) { window.location.href = '/register.html'; return; }
+  if (user.role !== 'customer') { alert('Log in as a customer to place an order.'); return; }
+  const qty = parseFloat(document.getElementById(`qty-${productId}`).value) || 1;
+  try {
+    const order = await api('/orders', { method: 'POST', auth: true, body: { product_id: productId, quantity: qty } });
+    alert(`Order placed! Total ₹${order.total_price}. Track it from your account.`);
+    loadProducts(document.getElementById('search').value);
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+document.getElementById('search').addEventListener('input', (e) => loadProducts(e.target.value));
+loadProducts();
+</script>
+</body>
+</html>

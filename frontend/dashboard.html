@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmer dashboard — Organic Verify</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Source+Serif+4:wght@400;600&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <a class="brand" href="/index.html"><span class="stamp-mark">✓</span> Organic Verify</a>
+  <div class="nav-links"><a href="/marketplace.html">Marketplace</a><span id="nav-user-slot"></span></div>
+</div></div>
+
+<div class="app-shell">
+  <div class="sidebar">
+    <a href="#overview" class="tab-link active" data-tab="overview">Overview</a>
+    <a href="#log" class="tab-link" data-tab="log">Daily log</a>
+    <a href="#products" class="tab-link" data-tab="products">My products</a>
+    <a href="#orders" class="tab-link" data-tab="orders">Orders</a>
+    <a href="#schemes" class="tab-link" data-tab="schemes">Schemes</a>
+    <a href="#assistant" class="tab-link" data-tab="assistant">AI assistant</a>
+  </div>
+
+  <div class="main-panel">
+
+    <section id="tab-overview">
+      <div class="panel-head"><h2 id="welcome-heading">Overview</h2></div>
+      <div class="grid-3" style="margin-bottom:24px;">
+        <div class="card"><span class="num">SCORE</span><h3 id="ov-score">—</h3><p class="muted">Rolling AI compliance score</p></div>
+        <div class="card"><span class="num">STATUS</span><h3 id="ov-status">—</h3><p class="muted">Verification status</p></div>
+        <div class="card"><span class="num">LOGS</span><h3 id="ov-logcount">—</h3><p class="muted">Total field log entries</p></div>
+      </div>
+      <h3>Recent log entries</h3>
+      <table id="recent-logs-table">
+        <thead><tr><th>Date</th><th>Seed</th><th>Fertilizer</th><th>Score</th><th>Verdict</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-log" style="display:none;">
+      <div class="panel-head"><h2>Daily organic verification log</h2></div>
+      <div class="grid-2">
+        <div class="card" style="border-left-color:var(--ink);">
+          <h3>New entry</h3>
+          <form id="log-form">
+            <div class="field"><label>Date</label><input type="date" id="log_date" required></div>
+            <div class="field"><label>Seed used</label><input type="text" id="seed_used" placeholder="e.g. Heirloom tomato"></div>
+            <div class="field"><label>Fertilizer applied</label><input type="text" id="fertilizer" placeholder="e.g. Vermicompost"></div>
+            <div class="field"><label>Bio-pesticide used</label><input type="text" id="pesticide" placeholder="e.g. Neem extract"></div>
+            <div class="field"><label>Irrigation</label><input type="text" id="irrigation" placeholder="e.g. Drip, 20 mins"></div>
+            <div class="field"><label>Weather observations</label><textarea id="weather_notes" placeholder="e.g. Light rain, 26°C"></textarea></div>
+            <div class="field"><label><input type="checkbox" id="has_photo" style="width:auto;"> Field photo attached</label></div>
+            <div class="field"><label><input type="checkbox" id="has_bill" style="width:auto;"> Input purchase bill attached</label></div>
+            <button type="submit" class="btn btn-solid btn-block">Submit for AI verification</button>
+          </form>
+        </div>
+        <div class="card" id="ai-result-card" style="display:none;">
+          <h3>AI verification result</h3>
+          <div id="ai-result"></div>
+        </div>
+      </div>
+      <h3 style="margin-top:30px;">Log history</h3>
+      <table id="log-history-table">
+        <thead><tr><th>Date</th><th>Seed</th><th>Fertilizer</th><th>Pesticide</th><th>Score</th><th>Verdict</th><th>Flags</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-products" style="display:none;">
+      <div class="panel-head"><h2>My products</h2></div>
+      <div class="grid-2">
+        <div class="card" style="border-left-color:var(--ink);">
+          <h3>List a new product</h3>
+          <form id="product-form">
+            <div class="field"><label>Product name</label><input type="text" id="p_name" required></div>
+            <div class="field"><label>Description</label><textarea id="p_desc"></textarea></div>
+            <div class="field"><label>Price (₹ per unit)</label><input type="number" step="0.01" id="p_price" required></div>
+            <div class="field"><label>Unit</label><input type="text" id="p_unit" value="kg"></div>
+            <div class="field"><label>Stock available</label><input type="number" step="0.1" id="p_stock" required></div>
+            <div class="field"><label>Icon</label>
+              <select id="p_emoji"><option>🍅</option><option>🥬</option><option>🌾</option><option>🥕</option><option>🍆</option><option>🌽</option><option>🥔</option><option>🍌</option></select>
+            </div>
+            <button type="submit" class="btn btn-solid btn-block">Add to marketplace</button>
+          </form>
+        </div>
+        <div>
+          <h3>Currently listed</h3>
+          <div id="my-products-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-orders" style="display:none;">
+      <div class="panel-head"><h2>Incoming orders</h2></div>
+      <table id="orders-table">
+        <thead><tr><th>Product</th><th>Customer</th><th>Qty</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-schemes" style="display:none;">
+      <div class="panel-head"><h2>Government schemes & subsidies</h2></div>
+      <div id="schemes-list" class="grid-2"></div>
+    </section>
+
+    <section id="tab-assistant" style="display:none;">
+      <div class="panel-head"><h2>AI farming assistant</h2></div>
+      <div class="chat-box">
+        <div class="chat-log" id="chat-log">
+          <div class="chat-msg ai">Ask me about organic fertilizers, pest control, harvest timing, schemes, or pricing.</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Which organic fertilizer should I use for tomatoes?">
+          <button id="chat-send">Ask</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+const user = requireLogin('farmer');
+
+// Tab switching
+document.querySelectorAll('.tab-link').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('[id^="tab-"]').forEach(s => s.style.display = 'none');
+    document.getElementById(`tab-${link.dataset.tab}`).style.display = 'block';
+    if (link.dataset.tab === 'products') loadProducts();
+    if (link.dataset.tab === 'orders') loadOrders();
+    if (link.dataset.tab === 'schemes') loadSchemes();
+  });
+});
+
+function badge(status) { return `<span class="badge ${status}">${status.replace('_',' ')}</span>`; }
+
+async function loadOverview() {
+  const profile = await api('/farmers/me', { auth: true });
+  document.getElementById('welcome-heading').textContent = `Welcome back, ${user.name.split(' ')[0]}`;
+  document.getElementById('ov-score').textContent = profile.verification_score ?? 0;
+  document.getElementById('ov-status').innerHTML = badge(profile.status || 'pending');
+
+  const logs = await api('/logs', { auth: true });
+  document.getElementById('ov-logcount').textContent = logs.length;
+  const tbody = document.querySelector('#recent-logs-table tbody');
+  tbody.innerHTML = logs.slice(0, 5).map(l => `
+    <tr><td>${l.log_date}</td><td>${l.seed_used||'—'}</td><td>${l.fertilizer||'—'}</td><td>${l.ai_score}</td><td>${badge(l.ai_verdict)}</td></tr>
+  `).join('') || `<tr><td colspan="5" class="empty-state">No log entries yet. Add your first one under "Daily log".</td></tr>`;
+
+  const histBody = document.querySelector('#log-history-table tbody');
+  histBody.innerHTML = logs.map(l => `
+    <tr><td>${l.log_date}</td><td>${l.seed_used||'—'}</td><td>${l.fertilizer||'—'}</td><td>${l.pesticide||'—'}</td>
+    <td>${l.ai_score}</td><td>${badge(l.ai_verdict)}</td><td>${(l.ai_flags||[]).join('; ') || '—'}</td></tr>
+  `).join('') || `<tr><td colspan="7" class="empty-state">No entries logged yet.</td></tr>`;
+}
+
+document.getElementById('log-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    log_date: document.getElementById('log_date').value,
+    seed_used: document.getElementById('seed_used').value,
+    fertilizer: document.getElementById('fertilizer').value,
+    pesticide: document.getElementById('pesticide').value,
+    irrigation: document.getElementById('irrigation').value,
+    weather_notes: document.getElementById('weather_notes').value,
+    has_photo: document.getElementById('has_photo').checked,
+    has_bill: document.getElementById('has_bill').checked,
+  };
+  const result = await api('/logs', { method: 'POST', auth: true, body });
+  const card = document.getElementById('ai-result-card');
+  card.style.display = 'block';
+  document.getElementById('ai-result').innerHTML = `
+    <div class="score-ring" style="margin-bottom:12px;">${result.score}</div>
+    <p>${badge(result.verdict)}</p>
+    ${result.flags.length ? `<p class="muted">Flags:</p><ul>${result.flags.map(f=>`<li>${f}</li>`).join('')}</ul>` : '<p class="muted">No issues detected.</p>'}
+    <p class="muted">Your rolling verification score is now <strong>${result.rolling_score}</strong> (${result.status}).</p>
+  `;
+  e.target.reset();
+  loadOverview();
+});
+
+async function loadProducts() {
+  const products = await api('/products/mine', { auth: true });
+  const el = document.getElementById('my-products-list');
+  el.innerHTML = products.map(p => `
+    <div class="product-card">
+      <div class="emoji">${p.image_emoji}</div>
+      <h3>${p.name}</h3>
+      <p class="muted">${p.description||''}</p>
+      <p class="price">₹${p.price}/${p.unit} · ${p.stock} in stock</p>
+      <button class="btn" data-id="${p.id}" onclick="deleteProduct('${p.id}')">Remove listing</button>
+    </div>
+  `).join('') || `<div class="empty-state">No products listed yet.</div>`;
+}
+async function deleteProduct(id) { await api(`/products/${id}`, { method: 'DELETE', auth: true }); loadProducts(); }
+
+document.getElementById('product-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await api('/products', { method: 'POST', auth: true, body: {
+    name: document.getElementById('p_name').value,
+    description: document.getElementById('p_desc').value,
+    price: parseFloat(document.getElementById('p_price').value),
+    unit: document.getElementById('p_unit').value,
+    stock: parseFloat(document.getElementById('p_stock').value),
+    image_emoji: document.getElementById('p_emoji').value,
+  }});
+  e.target.reset();
+  loadProducts();
+});
+
+async function loadOrders() {
+  const orders = await api('/orders/mine', { auth: true });
+  document.querySelector('#orders-table tbody').innerHTML = orders.map(o => `
+    <tr><td>${o.product_name}</td><td>${o.customer_name}</td><td>${o.quantity}</td><td>₹${o.total_price}</td><td>${badge(o.status)}</td>
+    <td>
+      ${o.status === 'placed' ? `<button class="btn" onclick="updateOrder('${o.id}','confirmed')">Confirm</button>` : ''}
+      ${o.status === 'confirmed' ? `<button class="btn" onclick="updateOrder('${o.id}','delivered')">Mark delivered</button>` : ''}
+    </td></tr>
+  `).join('') || `<tr><td colspan="6" class="empty-state">No orders yet.</td></tr>`;
+}
+async function updateOrder(id, status) { await api(`/orders/${id}/status`, { method: 'PUT', auth: true, body: { status } }); loadOrders(); }
+
+async function loadSchemes() {
+  const schemes = await api('/schemes');
+  document.getElementById('schemes-list').innerHTML = schemes.map(s => `
+    <div class="card">
+      <span class="num">${s.type.toUpperCase()}</span>
+      <h3>${s.name}</h3>
+      <p class="muted">${s.summary}</p>
+      <p><strong>Eligibility:</strong> ${s.eligibility}</p>
+      <a class="btn" href="${s.link}" target="_blank" rel="noopener">Official page ↗</a>
+    </div>
+  `).join('');
+}
+
+document.getElementById('chat-send').addEventListener('click', sendChat);
+document.getElementById('chat-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChat(); });
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  const log = document.getElementById('chat-log');
+  log.innerHTML += `<div class="chat-msg user">${q}</div>`;
+  input.value = '';
+  log.scrollTop = log.scrollHeight;
+  const { answer } = await api('/ai/ask', { method: 'POST', auth: true, body: { question: q } });
+  log.innerHTML += `<div class="chat-msg ai">${answer}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+document.getElementById('log_date').valueAsDate = new Date();
+loadOverview();
+</script>
+</body>
+</html>
